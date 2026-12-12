@@ -17,8 +17,8 @@ export function playMeow(ctx) {
   depth.gain.value = 7;
   vibrato.connect(depth); depth.connect(voice.frequency);
   envelope.gain.setValueAtTime(0, t);
-  envelope.gain.linearRampToValueAtTime(.07, t + .04);
-  envelope.gain.linearRampToValueAtTime(.055, t + .18);
+  envelope.gain.linearRampToValueAtTime(.1, t + .04);
+  envelope.gain.linearRampToValueAtTime(.08, t + .18);
   envelope.gain.exponentialRampToValueAtTime(.0001, end);
   filters.forEach((filter, i) => {
     filter.type = 'bandpass';
