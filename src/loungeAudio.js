@@ -6,7 +6,7 @@ export function createLounge(volume, trackId = "lounge") {
   const ctx = new Context(),
     master = ctx.createGain(),
     compressor = ctx.createDynamicsCompressor();
-  master.gain.value = volume * 0.45;
+  master.gain.value = volume * 0.8;
   master.connect(compressor);
   compressor.connect(ctx.destination);
   const delay = ctx.createDelay(2),
@@ -99,7 +99,7 @@ export function createLounge(volume, trackId = "lounge") {
   return {
     resume: () => ctx.resume(),
     suspend: () => ctx.suspend(),
-    volume: (v) => master.gain.setTargetAtTime(v * 0.45, ctx.currentTime, 0.12),
+    volume: (v) => master.gain.setTargetAtTime(v * 0.8, ctx.currentTime, 0.12),
     setTrack,
     dispose: () => {
       if (disposed) return;

@@ -22,7 +22,10 @@ import {
   Heart,
   Leaf,
   CircleHelp,
+  Gamepad2,
+  UserRound,
 } from "lucide-react";
+import "./fonts.css";
 import "./style.css";
 import MusicPlayer from "./MusicPlayer";
 import UserSettings from "./UserSettings";
@@ -35,6 +38,7 @@ import "./atelier.css";
 import "./customize.css";
 import "./user-settings.css";
 import "./expansion.css";
+import "./mobile.css";
 import Customize from "./Customize";
 import LevelBrowser from "./LevelBrowser";
 import { cleanPrefs, ACCENTS } from "./preferences";
@@ -361,7 +365,10 @@ function App() {
       ) {
         const a = source.getBoundingClientRect(),
           b = target.getBoundingClientRect();
-        const step = b.height < 180 ? 36 : 45;
+        const step =
+          parseFloat(
+            getComputedStyle(target).getPropertyValue("--ball-step"),
+          ) || (b.height < 180 ? 36 : 45);
         setFlight({
           cat: from.at(-1),
           to: landing,
@@ -469,7 +476,7 @@ function App() {
           <span>{flight.count > 1 ? "×" + flight.count : "✦"}</span>
         </div>
       )}
-      <aside className="sidebar">
+      <aside className="sidebar" inert={!!modal}>
         <a className="brand" href="#" onClick={(e) => e.preventDefault()}>
           <div className="brand-icon">✦</div>purrfect<span>®</span>
         </a>
@@ -525,7 +532,7 @@ function App() {
           </span>
         </div>
       </aside>
-      <main>
+      <main inert={!!modal}>
         <header>
           <div className="breadcrumb">
             The cat lounge <ChevronRight size={14} />
@@ -658,6 +665,7 @@ function App() {
             </button>
             <button
               className="collection-launch"
+              aria-label="Meet the eight cats"
               onClick={() => setCollection(!collection)}
               aria-expanded={collection}
             >
@@ -1090,6 +1098,7 @@ function App() {
               ).map((n) => (
                 <React.Fragment key={n}>
                   <button
+                    aria-label={`Level ${n}${n > Math.max(best + 1, journeyLevel) ? ", locked" : ""}`}
                     className={
                       "journey-level " +
                       (n === journeyLevel
@@ -1129,6 +1138,47 @@ function App() {
           </footer>
         </section>
       </main>
+      <nav
+        className="mobile-nav"
+        aria-label="Mobile navigation"
+        inert={!!modal}
+      >
+        <button
+          aria-label="Play board"
+          aria-current={!modal ? "page" : undefined}
+          onClick={() =>
+            document
+              .querySelector(".game-panel")
+              ?.scrollIntoView({
+                behavior:
+                  prefs.motion &&
+                  !window.matchMedia?.("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "smooth"
+                    : "instant",
+                block: "start",
+              })
+          }
+        >
+          <Gamepad2 size={21} />
+          <span>Play</span>
+        </button>
+        <button
+          aria-label="Browse game modes"
+          onClick={() => setModal("modes")}
+        >
+          <Grid2X2 size={20} />
+          <span>Modes</span>
+        </button>
+        <button aria-label="Browse levels" onClick={() => setModal("levels")}>
+          <Trophy size={20} />
+          <span>Journey</span>
+        </button>
+        <button aria-label="Your settings" onClick={() => openUser("profile")}>
+          <UserRound size={20} />
+          <span>You</span>
+        </button>
+      </nav>
       {toast && (
         <div className="toast" role="status">
           <Lightbulb size={17} />
@@ -1146,6 +1196,7 @@ function App() {
           >
             <button
               className="modal-close icon-button"
+              aria-label="Close menu"
               onClick={() => setModal(null)}
             >
               <X size={20} />
