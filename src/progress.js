@@ -32,10 +32,26 @@ export function validSession(s) {
     Number.isInteger(s.level) &&
     s.level > 0 &&
     (s.mode === "daily" ? s.level <= 10000 : s.level <= TOTAL_LEVELS) &&
-    ["classic", "daily", "rush", "precision", "mystery"].includes(s.mode) &&
+    [
+      "classic",
+      "daily",
+      "rush",
+      "precision",
+      "mystery",
+      "portal",
+      "buddy",
+      "lives",
+    ].includes(s.mode) &&
     (s.mode !== "daily" || s.date === today()) &&
     (s.spent === undefined ||
       (Number.isInteger(s.spent) && s.spent >= s.history?.length)) &&
+    (s.lifeLost === undefined ||
+      (Number.isInteger(s.lifeLost) && s.lifeLost >= 0 && s.lifeLost <= 9)) &&
+    (s.lastAction === undefined ||
+      (Number.isInteger(s.lastAction) &&
+        s.lastAction >= 0 &&
+        s.lastAction <= s.seconds)) &&
+    (s.buddyAll === undefined || typeof s.buddyAll === "boolean") &&
     validBoard(s.board) &&
     Number.isInteger(s.seconds) &&
     s.seconds >= 0 &&
@@ -72,7 +88,7 @@ export function cleanRecords(raw) {
   return Object.fromEntries(
     Object.entries(raw).filter(
       ([key, r]) =>
-        /^((?:classic|rush|precision|mystery):\d+|daily:\d{4}-\d{2}-\d{2})$/.test(
+        /^((?:classic|rush|precision|mystery|portal|buddy|lives):\d+|daily:\d{4}-\d{2}-\d{2})$/.test(
           key,
         ) &&
         r &&

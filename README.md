@@ -58,4 +58,14 @@ The sliders shortcut opens Appearance directly; the player's library button open
 
 ## Adaptive radio
 
-Eight original synthesized instrumental arrangements cover Classic, Daily, Rush, Precision, Mystery, menus/profile, wins and retries. They differ in tempo, melodic patterns, chord progressions and/or timbre. Automatic mode follows the current section; selecting a track manually pins it until **Follow the mood** is re-enabled. Music selection and volume are saved; playback still requires a user gesture after a page reload. Menu music may play while the board is paused, but a hidden tab suspends playback. A single reusable AudioContext handles soundtrack changes, with fading arrangement buses and disposal of scheduled audio resources.
+Eleven original synthesized instrumental arrangements cover Classic, Daily, Rush, Precision, Mystery, Portal, Buddy, Nine Lives, menus/profile, wins and retries. They differ in tempo, melodic patterns, chord progressions and/or timbre. Automatic mode follows the current section; selecting a track manually pins it until **Follow the mood** is re-enabled. Music selection and volume are saved; playback still requires a user gesture after a page reload. Menu music may play while the board is paused, but a hidden tab suspends playback. A single reusable AudioContext handles soundtrack changes, with fading arrangement buses and disposal of scheduled audio resources.
+
+## Mischievous rooms expansion
+
+Three more selectable modes bring the menu to **seven modes plus the Daily challenge**:
+
+- **Portal party**: every fourth successful move rotates tube contents three positions. Rotation is applied atomically with the move, so saving/reloading cannot miss or duplicate a portal event. Tube permutations preserve legal solvability. Undo restores the complete pre-move board, but does not rewind the move counter or portal cadence.
+- **Buddy lift**: matching consecutive cats at the top can travel together, up to destination capacity, for one move. **Single lift** remains available for exact control and preserves the original single-cat solution path. Undo restores the entire group transfer in one step.
+- **Nine lives**: a successful move resets a 20-second turn clock. Each full timeout consumes a heart; the ninth timeout ends the run. Pause, menus and hidden tabs freeze time. Hints and undo do not refund hearts or reset the deadline. Hearts, deadline and lifting preference persist with the saved board.
+
+Portal rings, group-flight companions and a heartbeat meter follow the same reduced-motion controls as the rest of the app. Each new mode has independent win records and its own instrumental arrangement, increasing the radio library from eight to **eleven tracks**. Shortcut cards offer a rule preview before replacing the current board.

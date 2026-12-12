@@ -6,7 +6,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test",
-    "test:ui": "npm run build && node scripts/ui-check.js && node scripts/modes-ui-check.js && node scripts/customize-ui-check.js && node scripts/user-settings-ui-check.js"
+    "test:ui": "npm run build && node scripts/ui-check.js && node scripts/modes-ui-check.js && node scripts/customize-ui-check.js && node scripts/user-settings-ui-check.js && node scripts/expansion-ui-check.js"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

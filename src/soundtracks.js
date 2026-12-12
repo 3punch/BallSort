@@ -153,6 +153,65 @@ export const TRACKS = {
     density: 4,
   },
 };
+Object.assign(TRACKS, {
+  portal: {
+    name: "Through the lavender door",
+    section: "Portal party",
+    bpm: 90,
+    wave: "sine",
+    chords: [
+      [51, 58, 62, 65],
+      [48, 55, 58, 63],
+      [44, 51, 55, 60],
+      [46, 53, 58, 62],
+    ],
+    melody: [
+      [79, 82, 86, 82, 79, 77, 74, 77],
+      [75, 79, 82, 87, 82, 79, 75, 70],
+      [72, 75, 79, 84, 79, 75, 72, 67],
+      [74, 77, 82, 86, 82, 77, 74, 70],
+    ],
+    density: 2,
+  },
+  buddy: {
+    name: "Two tails, one tune",
+    section: "Buddy lift",
+    bpm: 88,
+    wave: "triangle",
+    chords: [
+      [53, 60, 65, 69],
+      [55, 62, 67, 71],
+      [48, 55, 60, 64],
+      [50, 57, 62, 65],
+    ],
+    melody: [
+      [77, 81, 84, 81, 77, 72, 77, 81],
+      [79, 83, 86, 83, 79, 74, 79, 83],
+      [76, 79, 84, 79, 76, 72, 76, 79],
+      [77, 81, 86, 81, 77, 74, 77, 81],
+    ],
+    density: 2,
+  },
+  lives: {
+    name: "A heartbeat ahead",
+    section: "Nine lives",
+    bpm: 112,
+    wave: "triangle",
+    chords: [
+      [47, 54, 59, 62],
+      [43, 50, 55, 59],
+      [50, 57, 62, 66],
+      [45, 52, 57, 61],
+    ],
+    melody: [
+      [83, 78, 81, 83, 86, 83, 81, 78],
+      [79, 74, 78, 79, 83, 79, 78, 74],
+      [86, 81, 85, 86, 90, 86, 85, 81],
+      [81, 76, 80, 81, 85, 81, 80, 76],
+    ],
+    density: 1,
+  },
+});
 export function trackFor({ mode, section, won, lost }) {
   if (section) return "settings";
   if (won) return "victory";
@@ -164,6 +223,9 @@ export function trackFor({ mode, section, won, lost }) {
       rush: "rush",
       precision: "precision",
       mystery: "mystery",
+      portal: "portal",
+      buddy: "buddy",
+      lives: "lives",
     }[mode] || "lounge"
   );
 }

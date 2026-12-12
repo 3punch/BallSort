@@ -52,7 +52,7 @@ try {
   assert.equal(profile.name, "Mochi");
   assert.equal(profile.avatar, 2);
   await click(d.querySelector("#user-tab-audio"));
-  assert.equal(d.querySelectorAll(".track-library button").length, 8);
+  assert.equal(d.querySelectorAll(".track-library button").length, 11);
   assert.ok(
     d.querySelector(".audio-now b").textContent.includes("Your cozy corner"),
     "menus have their own automatic track",
@@ -103,7 +103,7 @@ try {
     "user-tab-audio",
   );
   console.log(
-    "User settings checks passed: profile editing and persistence, avatar, four tabs, eight tracks, automatic routing, manual override, meow toggle, sound-library shortcut.",
+    "User settings checks passed: profile editing and persistence, avatar, four tabs, eleven tracks, automatic routing, manual override, meow toggle, sound-library shortcut.",
   );
 } finally {
   dom?.window.close();

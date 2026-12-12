@@ -34,11 +34,12 @@ import LoungeScene from "./LoungeScene";
 import "./atelier.css";
 import "./customize.css";
 import "./user-settings.css";
+import "./expansion.css";
 import Customize from "./Customize";
 import LevelBrowser from "./LevelBrowser";
 import { cleanPrefs, ACCENTS } from "./preferences";
 import { TOTAL_LEVELS } from "./catalog";
-import { MODES, hasLost, modeRecordKey } from "./modes";
+import { MODES, hasLost, modeRecordKey, moveCats, lifeClock } from "./modes";
 import { createPuzzle } from "./puzzle";
 import { playMeow } from "./meow";
 import Cat, { breeds } from "./Cat";
@@ -98,6 +99,10 @@ function App() {
   const [spent, setSpent] = useState(
     () => saved?.spent ?? saved?.history.length ?? 0,
   );
+  const [lifeLost, setLifeLost] = useState(() => saved?.lifeLost || 0);
+  const [lastAction, setLastAction] = useState(() => saved?.lastAction || 0);
+  const [buddyAll, setBuddyAll] = useState(() => saved?.buddyAll ?? true);
+  const [portalPulse, setPortalPulse] = useState(0);
   const [flight, setFlight] = useState(null);
   const [rejected, setRejected] = useState(null);
   const flightTimer = useRef(null);
@@ -118,8 +123,21 @@ function App() {
   const [challengeDate, setChallengeDate] = useState(saved?.date || today());
   const [hidden, setHidden] = useState(document.hidden);
   const [collection, setCollection] = useState(false);
+  const [modeChoice, setModeChoice] = useState("classic");
   const won = isDone(tubes);
-  const lost = hasLost(mode, seconds, spent, won);
+  const life = lifeClock(seconds, lastAction, lifeLost);
+  const lost = hasLost(mode, seconds, spent, won, life.used);
+  useEffect(() => {
+    if (mode === "lives" && !won && life.used > lifeLost) {
+      setLifeLost(life.used);
+      setLastAction(life.checkpoint);
+      setToast(
+        life.used < 9
+          ? "A life slipped away. Take a breath — keep going!"
+          : "All nine lives used. Try a fresh route.",
+      );
+    }
+  }, [seconds, mode, lastAction, lifeLost]);
   const music = useLoungeMusic({
     mode,
     section: !!modal,
@@ -132,9 +150,28 @@ function App() {
     writeSaved("purr-profile", profile);
   }, [profile]);
   const remaining = Math.max(0, 300 - seconds);
-  const displayTime = mode === "rush" ? remaining : seconds;
+  const displayTime =
+    mode === "rush" ? remaining : mode === "lives" ? life.remaining : seconds;
   const journeyLevel =
     mode !== "classic" ? Math.min(TOTAL_LEVELS, Math.max(1, best + 1)) : level;
+  useEffect(() => {
+    const bar = document.querySelector(".mode-shortcuts"),
+      active = bar?.querySelector("button.active");
+    if (bar && active)
+      bar.scrollTo?.({
+        left: Math.max(
+          0,
+          active.offsetLeft -
+            bar.offsetLeft -
+            (bar.clientWidth - active.clientWidth) / 2,
+        ),
+        behavior:
+          prefs.motion &&
+          !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+            ? "smooth"
+            : "instant",
+      });
+  }, [mode]);
   const audio = useRef(null);
   const stopMeow = useRef(null);
   useEffect(() => {
@@ -175,8 +212,22 @@ function App() {
       history,
       seconds,
       spent,
+      lifeLost,
+      lastAction,
+      buddyAll,
     });
-  }, [level, mode, tubes, history, seconds, challengeDate, spent]);
+  }, [
+    level,
+    mode,
+    tubes,
+    history,
+    seconds,
+    challengeDate,
+    spent,
+    lifeLost,
+    lastAction,
+    buddyAll,
+  ]);
   useEffect(() => {
     writeSaved("purr-records", records);
   }, [records]);
@@ -261,6 +312,9 @@ function App() {
     setFlight(null);
     setRejected(null);
     setSpent(0);
+    setLifeLost(0);
+    setLastAction(0);
+    setPortalPulse(0);
     n = Math.max(
       1,
       Math.min(nextMode === "daily" ? 10000 : TOTAL_LEVELS, Math.floor(n)),
@@ -288,15 +342,17 @@ function App() {
       setSelected(null);
       return;
     }
-    let from = tubes[selected],
-      to = tubes[i];
-    if (to.length < 4 && (!to.length || to.at(-1) === from.at(-1))) {
+    const from = tubes[selected];
+    const result = moveCats(tubes, selected, i, { mode, buddyAll, spent });
+    if (result) {
+      const landing = result.landing;
+
       const source = document
         .querySelectorAll(".tube-group")
         [selected]?.querySelector(".ball:last-of-type");
       const target = document
         .querySelectorAll(".tube-group")
-        [i]?.querySelector(".tube");
+        [landing]?.querySelector(".tube");
       if (
         source &&
         target &&
@@ -308,11 +364,17 @@ function App() {
         const step = b.height < 180 ? 36 : 45;
         setFlight({
           cat: from.at(-1),
-          to: i,
+          to: landing,
+          count: result.count,
           x: a.left,
           y: a.top,
           dx: b.left + (b.width - a.width) / 2 - a.left,
-          dy: b.bottom - 10 - to.length * step - a.height - a.top,
+          dy:
+            b.bottom -
+            10 -
+            (result.board[landing].length - 1) * step -
+            a.height -
+            a.top,
           size: a.width,
         });
         clearTimeout(flightTimer.current);
@@ -320,9 +382,15 @@ function App() {
       }
       setSpent((n) => n + 1);
       setHistory([...history, tubes.map((t) => [...t])]);
-      let next = tubes.map((t) => [...t]);
-      next[i].push(next[selected].pop());
-      setTubes(next);
+      setTubes(result.board);
+      if (mode === "lives") {
+        setLifeLost(life.used);
+        setLastAction(seconds);
+      }
+      if (result.shuffled) {
+        setPortalPulse((n) => n + 1);
+        setToast("Portal party! The tubes moved three places.");
+      }
       setSelected(null);
       meow();
     } else {
@@ -388,8 +456,17 @@ function App() {
             "--dy": flight.dy + "px",
           }}
         >
+          {Array.from({ length: (flight.count || 1) - 1 }, (_, i) => (
+            <div
+              key={i}
+              className="flight-companion"
+              style={{ "--buddy": i + 1 }}
+            >
+              <Cat kind={flight.cat} />
+            </div>
+          ))}
           <Cat kind={flight.cat} />
-          <span>✦</span>
+          <span>{flight.count > 1 ? "×" + flight.count : "✦"}</span>
         </div>
       )}
       <aside className="sidebar">
@@ -526,7 +603,10 @@ function App() {
                 title={m.description}
                 className={mode === key ? "active" : ""}
                 style={{ "--mode-accent": m.accent }}
-                onClick={() => setModal("modes")}
+                onClick={() => {
+                  setModeChoice(key);
+                  setModal("mode-info");
+                }}
               >
                 <span>{m.icon}</span>
                 <span className="mode-tab-copy">
@@ -538,6 +618,9 @@ function App() {
                         rush: "Race the clock",
                         precision: "Make every move count",
                         mystery: "A little hide & seek",
+                        portal: "Follow the moving room",
+                        buddy: "Friends travel together",
+                        lives: "Every second has a heartbeat",
                       }[key]
                     }
                   </small>
@@ -641,11 +724,66 @@ function App() {
                     ? "Beat the 5-minute clock"
                     : mode === "precision"
                       ? 90 - spent + " moves remaining · undo does not refund"
-                      : "Only top cats are revealed · remember what you see"}
+                      : mode === "portal"
+                        ? 4 -
+                          (spent % 4) +
+                          " moves until the next portal rotation"
+                        : mode === "buddy"
+                          ? "Lift matching friends together — or choose a single cat"
+                          : mode === "lives"
+                            ? 9 -
+                              life.used +
+                              " lives · a successful move resets the 20-second clock"
+                            : "Only top cats are revealed · remember what you see"}
                 </b>
                 <button onClick={() => setModal("modes")}>
                   Switch mode <ArrowUpRight size={12} />
                 </button>
+              </div>
+            )}
+            {mode === "lives" && (
+              <div
+                className={
+                  "life-meter " + (life.remaining <= 5 ? "heart-racing" : "")
+                }
+                aria-label={9 - life.used + " lives remaining"}
+              >
+                <div>
+                  {Array.from({ length: 9 }, (_, i) => (
+                    <span
+                      key={i}
+                      className={i >= 9 - life.used ? "empty-heart" : ""}
+                      aria-hidden="true"
+                    >
+                      ♥
+                    </span>
+                  ))}
+                </div>
+                <span>{life.remaining}s to make your next move</span>
+                <i>
+                  <em style={{ width: (life.remaining / 20) * 100 + "%" }} />
+                </i>
+              </div>
+            )}
+            {mode === "buddy" && (
+              <div className="buddy-controls">
+                <span>Choose your lift</span>
+                <div role="group" aria-label="Lift size">
+                  <button
+                    aria-pressed={!buddyAll}
+                    disabled={!!flight}
+                    onClick={() => setBuddyAll(false)}
+                  >
+                    Single lift ×1
+                  </button>
+                  <button
+                    aria-pressed={buddyAll}
+                    disabled={!!flight}
+                    onClick={() => setBuddyAll(true)}
+                  >
+                    Buddy lift ×ALL
+                  </button>
+                </div>
               </div>
             )}
             <div className="game-top">
@@ -680,7 +818,13 @@ function App() {
                 </div>
                 <i />
                 <div>
-                  <span>{mode === "rush" ? "TIME LEFT" : "TIME"}</span>
+                  <span>
+                    {mode === "rush"
+                      ? "TIME LEFT"
+                      : mode === "lives"
+                        ? "NEXT MOVE"
+                        : "TIME"}
+                  </span>
                   <b>
                     {String(Math.floor(displayTime / 60)).padStart(2, "0")}
                     <em>:</em>
@@ -697,10 +841,25 @@ function App() {
               </div>
             </div>
             <div className={"board " + (paused ? "is-paused" : "")}>
+              <div
+                key={portalPulse}
+                className={"portal-ripple " + (portalPulse ? "active" : "")}
+                aria-hidden="true"
+              />
               <div className="ambient-particles" aria-hidden="true">
                 {Array.from({ length: 7 }, (_, i) => (
                   <span key={i} style={{ "--p": i }}>
-                    {mode === "mystery" ? "☾" : mode === "rush" ? "ϟ" : "✧"}
+                    {mode === "mystery"
+                      ? "☾"
+                      : mode === "rush"
+                        ? "ϟ"
+                        : mode === "portal"
+                          ? "◉"
+                          : mode === "lives"
+                            ? "♡"
+                            : mode === "buddy"
+                              ? "♧"
+                              : "✧"}
                   </span>
                 ))}
               </div>
@@ -715,7 +874,7 @@ function App() {
               <span className="board-star star1">✦</span>
               <span className="board-star star2">✧</span>
               <div
-                key={mode + ":" + level}
+                key={mode + ":" + level + ":" + portalPulse}
                 className={"tubes count-" + tubes.length}
               >
                 {tubes.map((tube, i) => (
@@ -750,7 +909,8 @@ function App() {
                             (mode === "mystery" && j < tube.length - 1
                               ? " mystery-cat"
                               : "") +
-                            (flight?.to === i && j === tube.length - 1
+                            (flight?.to === i &&
+                            j >= tube.length - (flight.count || 1)
                               ? " landing-cat"
                               : "")
                           }
@@ -780,17 +940,21 @@ function App() {
               {lost && (
                 <div className="loss-overlay" role="status">
                   <span className="loss-symbol">
-                    {mode === "rush" ? "◷" : "◎"}
+                    {mode === "rush" ? "◷" : mode === "lives" ? "♡" : "◎"}
                   </span>
                   <h2>
                     {mode === "rush"
                       ? "Time for another life."
-                      : "Every pawstep counted."}
+                      : mode === "lives"
+                        ? "Nine lives. One more try?"
+                        : "Every pawstep counted."}
                   </h2>
                   <p>
                     {mode === "rush"
                       ? "The clock ran out. Your next try could be the one."
-                      : "All 90 moves used. Try a different route."}
+                      : mode === "lives"
+                        ? "Your hearts ran out. Keep the next move in mind and try again."
+                        : "All 90 moves used. Try a different route."}
                   </p>
                   <button
                     className="primary"
@@ -835,7 +999,13 @@ function App() {
                     ·{" "}
                     {mode === "daily"
                       ? "Daily challenge complete!"
-                      : "A new little victory."}
+                      : mode === "portal"
+                        ? "You outsmarted a shifting room!"
+                        : mode === "buddy"
+                          ? "Better together. Beautifully sorted."
+                          : mode === "lives"
+                            ? 9 - life.used + " hearts brought home."
+                            : "A new little victory."}
                   </p>
                   <button
                     className="primary"
@@ -999,6 +1169,32 @@ function App() {
               />
             ) : modal === "customize" ? (
               <Customize value={prefs} onChange={setPrefs} />
+            ) : modal === "mode-info" ? (
+              <div
+                className="mode-intro"
+                style={{ "--mode-accent": MODES[modeChoice].accent }}
+              >
+                <span>{MODES[modeChoice].icon}</span>
+                <small>{MODES[modeChoice].tag}</small>
+                <h2>{MODES[modeChoice].name}</h2>
+                <p>{MODES[modeChoice].description}</p>
+                <div className="mode-intro-note">
+                  A fresh run starts at level 1. Your current saved board will
+                  be replaced. Progress and records stay safe.
+                </div>
+                <button
+                  className="primary"
+                  onClick={() => start(1, modeChoice)}
+                >
+                  Let's play <ArrowRight size={15} />
+                </button>
+                <button
+                  className="text-button"
+                  onClick={() => setModal("modes")}
+                >
+                  Explore all seven modes
+                </button>
+              </div>
             ) : modal === "modes" ? (
               <ModePicker current={mode} onChoose={(m) => start(1, m)} />
             ) : modal === "daily" ? (
