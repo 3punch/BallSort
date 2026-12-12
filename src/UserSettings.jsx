@@ -236,7 +236,7 @@ export default function UserSettings({
               />
             </label>
             <h3 className="settings-section-label">
-              THE ORIGINAL COLLECTION · 8 TRACKS
+              THE ORIGINAL COLLECTION · {Object.keys(TRACKS).length} TRACKS
             </h3>
             <div className="track-library">
               {Object.entries(TRACKS).map(([id, t]) => (

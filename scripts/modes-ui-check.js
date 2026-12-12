@@ -54,7 +54,7 @@ function legalMove(board) {
 try {
   let d = await launch("classic");
   await click(d.querySelector(".mode-button"));
-  assert.equal(d.querySelectorAll(".mode-card").length, 4);
+  assert.equal(d.querySelectorAll(".mode-card").length, 7);
   await click(d.querySelectorAll(".mode-card")[3]);
   assert.equal(state().mode, "mystery");
   assert.ok(d.querySelectorAll(".hidden-cat").length > 20);

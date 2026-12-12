@@ -4,15 +4,15 @@ import { TRACKS, trackFor, cleanAudio } from "../src/soundtracks.js";
 import { cleanProfile } from "../src/userProfile.js";
 import { createLounge } from "../src/loungeAudio.js";
 
-test("eight distinct arrangements have valid musical data and section routing", () => {
-  assert.equal(Object.keys(TRACKS).length, 8);
+test("eleven distinct arrangements have valid musical data and section routing", () => {
+  assert.equal(Object.keys(TRACKS).length, 11);
   assert.equal(
     new Set(
       Object.values(TRACKS).map((t) =>
         JSON.stringify([t.bpm, t.chords, t.melody]),
       ),
     ).size,
-    8,
+    11,
   );
   for (const t of Object.values(TRACKS)) {
     assert.ok(t.bpm >= 50 && t.bpm <= 120);
