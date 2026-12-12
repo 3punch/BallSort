@@ -1,7 +1,7 @@
 import React from "react";
 import Cat from "./Cat";
 
-export default function LoungeScene() {
+function LoungeScene() {
   return (
     <div className="lounge-scene" aria-hidden="true">
       <svg className="scene-window" viewBox="0 0 340 235" fill="none">
@@ -102,3 +102,5 @@ export default function LoungeScene() {
     </div>
   );
 }
+
+export default React.memo(LoungeScene);

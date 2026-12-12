@@ -45,7 +45,10 @@ try {
   );
   await wait();
   assert.equal(d.querySelector('[role="dialog"]'), null);
-  const session = JSON.parse(w.localStorage.getItem("purr-session-v2"));
+  const session = JSON.parse(
+    (w.dispatchEvent(new w.Event("pagehide")),
+    w.localStorage.getItem("purr-session-v2")),
+  );
   let move;
   for (let i = 0; i < 9; i++)
     for (let j = 0; j < 9; j++)
@@ -61,26 +64,38 @@ try {
   const tubes = d.querySelectorAll(".tube-group");
   await click(tubes[move[0]]);
   await click(tubes[move[1]]);
-  const moved = JSON.parse(w.localStorage.getItem("purr-session-v2"));
+  const moved = JSON.parse(
+    (w.dispatchEvent(new w.Event("pagehide")),
+    w.localStorage.getItem("purr-session-v2")),
+  );
   assert.equal(moved.history.length, 1);
   dom.window.close();
   dom = await launch(moved);
   w = dom.window;
   d = w.document;
   assert.equal(
-    JSON.parse(w.localStorage.getItem("purr-session-v2")).history.length,
+    JSON.parse(
+      (w.dispatchEvent(new w.Event("pagehide")),
+      w.localStorage.getItem("purr-session-v2")),
+    ).history.length,
     1,
     "reload preserves undo history",
   );
   await click(d.querySelector(".controls button"));
   assert.equal(
-    JSON.parse(w.localStorage.getItem("purr-session-v2")).history.length,
+    JSON.parse(
+      (w.dispatchEvent(new w.Event("pagehide")),
+      w.localStorage.getItem("purr-session-v2")),
+    ).history.length,
     0,
   );
   await click(d.querySelector(".daily-launch"));
   await click(d.querySelector(".modal .primary"));
   assert.equal(
-    JSON.parse(w.localStorage.getItem("purr-session-v2")).mode,
+    JSON.parse(
+      (w.dispatchEvent(new w.Event("pagehide")),
+      w.localStorage.getItem("purr-session-v2")),
+    ).mode,
     "daily",
   );
   assert.ok(d.querySelector(".level-name").textContent.includes("Daily"));

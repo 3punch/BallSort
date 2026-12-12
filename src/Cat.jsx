@@ -19,7 +19,7 @@ const coats = [
   "#fff5df",
   "#fff0d4",
 ];
-export default function Cat({ kind }) {
+function Cat({ kind }) {
   const dark = kind === 0 || kind === 5;
   return (
     <svg className="cat-portrait" viewBox="0 0 64 64" aria-hidden="true">
@@ -101,3 +101,5 @@ export default function Cat({ kind }) {
     </svg>
   );
 }
+
+export default React.memo(Cat);
