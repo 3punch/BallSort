@@ -2945,8 +2945,8 @@ footer {
   position: fixed;
   pointer-events: none;
   z-index: 25;
-  animation: cat-flight 0.52s cubic-bezier(0.3, 0.05, 0.3, 1) both;
-  filter: drop-shadow(0 0 12px #cf9bf466);
+  animation: cat-flight 0.32s cubic-bezier(0.3, 0.05, 0.3, 1) both;
+  will-change: transform;
 }
 .flying-cat > span {
   position: absolute;

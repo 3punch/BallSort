@@ -45,6 +45,7 @@ import { cleanPrefs, ACCENTS } from "./preferences";
 import { TOTAL_LEVELS } from "./catalog";
 import { MODES, hasLost, modeRecordKey, moveCats, lifeClock } from "./modes";
 import { createPuzzle } from "./puzzle";
+import { createSessionSaver } from "./sessionSaver";
 import { playMeow } from "./meow";
 import Cat, { breeds } from "./Cat";
 import {
@@ -75,6 +76,24 @@ function puzzle(level) {
 const isDone = (a) =>
   a.every((t) => !t.length || (t.length === 4 && t.every((v) => v === t[0])));
 function App() {
+  const sessionSaver = useRef(null);
+  if (!sessionSaver.current)
+    sessionSaver.current = createSessionSaver((value) =>
+      writeSaved("purr-session-v2", value),
+    );
+  useEffect(() => {
+    const flush = () => sessionSaver.current.flush();
+    const onVisibility = () => {
+      if (document.hidden) flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      flush();
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
   const [profile, setProfile] = useState(() =>
     cleanProfile(readSaved("purr-profile", null)),
   );
@@ -208,7 +227,7 @@ function App() {
     );
   }, [won]);
   useEffect(() => {
-    writeSaved("purr-session-v2", {
+    sessionSaver.current.schedule({
       level,
       mode,
       date: challengeDate,
@@ -385,7 +404,7 @@ function App() {
           size: a.width,
         });
         clearTimeout(flightTimer.current);
-        flightTimer.current = setTimeout(() => setFlight(null), 520);
+        flightTimer.current = setTimeout(() => setFlight(null), 380);
       }
       setSpent((n) => n + 1);
       setHistory([...history, tubes.map((t) => [...t])]);
@@ -453,6 +472,11 @@ function App() {
       {flight && (
         <div
           className="flying-cat"
+          onAnimationEnd={(event) => {
+            if (event.target !== event.currentTarget) return;
+            clearTimeout(flightTimer.current);
+            setFlight(null);
+          }}
           aria-hidden="true"
           style={{
             left: flight.x,
@@ -1147,17 +1171,14 @@ function App() {
           aria-label="Play board"
           aria-current={!modal ? "page" : undefined}
           onClick={() =>
-            document
-              .querySelector(".game-panel")
-              ?.scrollIntoView({
-                behavior:
-                  prefs.motion &&
-                  !window.matchMedia?.("(prefers-reduced-motion: reduce)")
-                    .matches
-                    ? "smooth"
-                    : "instant",
-                block: "start",
-              })
+            document.querySelector(".game-panel")?.scrollIntoView({
+              behavior:
+                prefs.motion &&
+                !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+                  ? "smooth"
+                  : "instant",
+              block: "start",
+            })
           }
         >
           <Gamepad2 size={21} />

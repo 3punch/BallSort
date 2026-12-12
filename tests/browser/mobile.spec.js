@@ -20,9 +20,11 @@ async function tapMove(page, from, to) {
   await page.locator(".tube-group").nth(to).tap();
 }
 function state(page) {
-  return page.evaluate(() =>
-    JSON.parse(localStorage.getItem("purr-session-v2")),
-  );
+  return page.evaluate(() => {
+    // Exercise the same pending-save flush as a real reload/app switch.
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("purr-session-v2"));
+  });
 }
 
 test("touch layout keeps navigation, tubes and key controls usable", async ({
@@ -404,4 +406,36 @@ test("short phone viewports can scroll the last tube clear of both fixed bars", 
   expect(tube.y).toBeGreaterThanOrEqual(header.y + header.height);
   expect(tube.y + tube.height).toBeLessThanOrEqual(controls.y);
   await noOverflow(page);
+});
+
+test("full-motion transfers unlock on animation end and save without a lifecycle flush", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await ready(page);
+  await tapMove(page, ...createPuzzle(1).solution[0]);
+  const flight = page.locator(".flying-cat");
+  await expect(flight).toHaveCount(1);
+  expect(
+    await flight.evaluate((el) =>
+      parseFloat(getComputedStyle(el).animationDuration),
+    ),
+  ).toBeLessThanOrEqual(0.32);
+  await expect(flight).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => JSON.parse(localStorage.getItem("purr-session-v2"))?.spent,
+      ),
+    )
+    .toBe(1);
+  await page.getByRole("button", { name: "Undo", exact: true }).tap();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("purr-session-v2"))?.history.length,
+      ),
+    )
+    .toBe(0);
 });

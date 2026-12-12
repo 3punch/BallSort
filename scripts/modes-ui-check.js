@@ -32,7 +32,10 @@ async function launch(mode, overrides = {}) {
   return dom.window.document;
 }
 function state() {
-  return JSON.parse(dom.window.localStorage.getItem("purr-session-v2"));
+  return JSON.parse(
+    (dom.window.dispatchEvent(new dom.window.Event("pagehide")),
+    dom.window.localStorage.getItem("purr-session-v2")),
+  );
 }
 async function click(el) {
   assert.ok(el);

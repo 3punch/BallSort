@@ -33,7 +33,9 @@ async function click(el) {
 }
 try {
   let d = await launch();
-  let before = dom.window.localStorage.getItem("purr-session-v2");
+  let before =
+    (dom.window.dispatchEvent(new dom.window.Event("pagehide")),
+    dom.window.localStorage.getItem("purr-session-v2"));
   await click(d.querySelector(".customize-button"));
   assert.ok(d.querySelector(".custom-preview"));
   await click(d.querySelectorAll(".theme-options button")[1]);
@@ -45,7 +47,10 @@ try {
   assert.equal(d.documentElement.dataset.glass, "etched");
   assert.equal(d.documentElement.dataset.motion, "calm");
   const prefs = dom.window.localStorage.getItem("purr-preferences");
-  const saved = JSON.parse(dom.window.localStorage.getItem("purr-session-v2"));
+  const saved = JSON.parse(
+    (dom.window.dispatchEvent(new dom.window.Event("pagehide")),
+    dom.window.localStorage.getItem("purr-session-v2")),
+  );
   assert.deepEqual(
     saved.board,
     JSON.parse(before).board,
@@ -96,7 +101,10 @@ try {
   );
   await click(d.querySelector(".win-overlay .primary"));
   assert.equal(
-    JSON.parse(dom.window.localStorage.getItem("purr-session-v2")).level,
+    JSON.parse(
+      (dom.window.dispatchEvent(new dom.window.Event("pagehide")),
+      dom.window.localStorage.getItem("purr-session-v2")),
+    ).level,
     1,
     "campaign ends cleanly without level 1001",
   );
