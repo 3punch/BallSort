@@ -384,10 +384,10 @@ function App() {
       ) {
         const a = source.getBoundingClientRect(),
           b = target.getBoundingClientRect();
-        const step =
-          parseFloat(
-            getComputedStyle(target).getPropertyValue("--ball-step"),
-          ) || (b.height < 180 ? 36 : 45);
+        const computed = getComputedStyle(target);
+        const step = parseFloat(computed.getPropertyValue("--ball-step")) || 45;
+        const seat =
+          parseFloat(computed.getPropertyValue("--ball-bottom")) || 10;
         setFlight({
           cat: from.at(-1),
           to: landing,
@@ -397,7 +397,7 @@ function App() {
           dx: b.left + (b.width - a.width) / 2 - a.left,
           dy:
             b.bottom -
-            10 -
+            seat -
             (result.board[landing].length - 1) * step -
             a.height -
             a.top,
@@ -558,6 +558,9 @@ function App() {
       </aside>
       <main inert={!!modal}>
         <header>
+          <div className="mobile-brand" aria-hidden="true">
+            <span>✦</span> purrfect
+          </div>
           <div className="breadcrumb">
             The cat lounge <ChevronRight size={14} />
             <span>Night lounge</span>
@@ -946,7 +949,7 @@ function App() {
                               ? " landing-cat"
                               : "")
                           }
-                          style={{ bottom: 8 + j * 45 + "px" }}
+                          style={{ "--slot": j }}
                         >
                           {mode === "mystery" && j < tube.length - 1 ? (
                             <span className="hidden-cat">

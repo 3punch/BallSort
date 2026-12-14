@@ -57,9 +57,9 @@ test("touch layout keeps navigation, tubes and key controls usable", async ({
   const panel = await page.locator(".game-panel").boundingBox();
   if (page.viewportSize().height >= 740) {
     expect(
-      panel.y + panel.height,
-      "play panel fits above the fixed toolbar",
-    ).toBeLessThanOrEqual(controls.y + 2);
+      controls.y - (panel.y + panel.height),
+      "play panel keeps a safe gap above the fixed toolbar",
+    ).toBeGreaterThanOrEqual(8);
   } else {
     await page
       .locator(".tube-group")

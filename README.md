@@ -72,7 +72,9 @@ Portal rings, group-flight companions and a heartbeat meter follow the same redu
 
 ## Mobile play & accessibility
 
-Phones and compact tablets now have a safe-area-aware **Play / Modes / Journey / You** navigation bar and a fixed Undo / Restart / Hint toolbar. Play scrolls the actual board above the toolbar, not the hero. Short portrait screens use compact stacks; landscape menus remain internally scrollable. Touch targets for the main controls and tubes are at least 44 CSS pixels. Forms use 16px text to avoid iOS input zoom, the close button stays reachable in long menus, and background content becomes inert while a dialog is open. Two locally bundled variable fonts replace third-party font requests.
+Phones open straight into the board: the board comes first, the level HUD is a compact chip row, game modes sit in a two-column grid, and menus open as bottom sheets. In landscape, the tubes form a single row around the icon rail. Every button, avatar and tube keeps a 44px touch target, and animation still follows the reduced-motion setting.
+
+Phones and compact tablets also have a safe-area-aware **Play / Modes / Journey / You** navigation bar and a fixed Undo / Restart / Hint toolbar. Play scrolls the actual board above the toolbar, not the hero. Short portrait screens use compact stacks; landscape menus remain internally scrollable. Touch targets for the main controls and tubes are at least 44 CSS pixels. Forms use 16px text to avoid iOS input zoom, the close button stays reachable in long menus, and background content becomes inert while a dialog is open. Two locally bundled variable fonts replace third-party font requests.
 
 Automated checks cover touch input, saved games, rotations, portrait/landscape resizing, focus restoration, corrupted storage, reduced motion, all appearance palettes, and axe WCAG A/AA checks on the board and settings panels. Passing automated accessibility checks is not a claim of complete accessibility certification; real devices, screen readers and software-keyboard behavior still deserve manual checks.
 
