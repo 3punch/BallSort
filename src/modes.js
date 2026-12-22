@@ -1,3 +1,18 @@
+// @ts-check
+import { PRECISION_BUDGET, PORTAL_EVERY, LIVES } from "./game/rules.js";
+
+// Rules live in ./game/rules.js; re-exported here for existing importers.
+export { hasLost, modeRecordKey, moveCats, lifeClock } from "./game/rules.js";
+
+/**
+ * Declarative catalogue of selectable modes. Order is the display order.
+ * `banner` renders the in-game rule reminder from live session numbers.
+ * @typedef {{ spent: number, livesUsed: number }} BannerInput
+ * @typedef {{ name: string, icon: string, tag: string, description: string,
+ *   accent: string, short: string, particle: string, subtitle?: string,
+ *   isNew?: boolean, banner: (s: BannerInput) => string }} ModeInfo
+ * @type {Record<string, ModeInfo>}
+ */
 export const MODES = {
   classic: {
     name: "Classic lounge",
@@ -5,6 +20,9 @@ export const MODES = {
     tag: "THE ORIGINAL",
     description: "Eight breeds. One spare tube. Your own rhythm.",
     accent: "#c9a2fa",
+    short: "Find your flow",
+    particle: "✧",
+    banner: () => "",
   },
   rush: {
     name: "Midnight rush",
@@ -12,6 +30,9 @@ export const MODES = {
     tag: "5 MINUTE SPRINT",
     description: "Sort the entire board before the five-minute countdown ends.",
     accent: "#f6b870",
+    short: "Race the clock",
+    particle: "ϟ",
+    banner: () => "Beat the 5-minute clock",
   },
   precision: {
     name: "Perfect paws",
@@ -20,6 +41,10 @@ export const MODES = {
     description:
       "Every move matters. Finish in 90 moves; undo does not refund your budget.",
     accent: "#9ed9bd",
+    short: "Make every move count",
+    particle: "✧",
+    banner: ({ spent }) =>
+      PRECISION_BUDGET - spent + " moves remaining · undo does not refund",
   },
   mystery: {
     name: "Peek-a-meow",
@@ -28,62 +53,10 @@ export const MODES = {
     description:
       "Only the top cat is visible. Reveal the coats underneath as you play.",
     accent: "#b5b7ff",
+    short: "A little hide & seek",
+    particle: "☾",
+    banner: () => "Only top cats are revealed · remember what you see",
   },
-};
-export function hasLost(mode, seconds, spent, won, livesUsed = 0) {
-  if (won) return false;
-  return (
-    (mode === "rush" && seconds >= 300) ||
-    (mode === "precision" && spent >= 90) ||
-    (mode === "lives" && livesUsed >= 9)
-  );
-}
-export function modeRecordKey(mode, level, date) {
-  return mode === "daily" ? "daily:" + date : mode + ":" + level;
-}
-
-// Reordering tubes does not change the legal solution space.
-export function moveCats(
-  board,
-  from,
-  to,
-  { mode = "classic", buddyAll = true, spent = 0 } = {},
-) {
-  if (
-    from === to ||
-    !board[from]?.length ||
-    !board[to] ||
-    board[to].length >= 4
-  )
-    return null;
-  const cat = board[from].at(-1);
-  if (board[to].length && board[to].at(-1) !== cat) return null;
-  let count = 1;
-  if (mode === "buddy" && buddyAll) {
-    while (count < board[from].length && board[from].at(-1 - count) === cat)
-      count++;
-    count = Math.min(count, 4 - board[to].length);
-  }
-  const next = board.map((t) => [...t]);
-  next[to].push(...next[from].splice(-count));
-  const shuffled = mode === "portal" && (spent + 1) % 4 === 0;
-  return {
-    board: shuffled ? [...next.slice(3), ...next.slice(0, 3)] : next,
-    count,
-    landing: shuffled ? (to + board.length - 3) % board.length : to,
-    shuffled,
-  };
-}
-export function lifeClock(seconds, lastAction = 0, lost = 0) {
-  const expired = Math.max(0, Math.floor((seconds - lastAction) / 20));
-  const used = Math.min(9, lost + expired);
-  return {
-    used,
-    checkpoint: lastAction + Math.min(9 - lost, expired) * 20,
-    remaining: used >= 9 ? 0 : 20 - Math.max(0, (seconds - lastAction) % 20),
-  };
-}
-Object.assign(MODES, {
   portal: {
     name: "Portal party",
     icon: "◉",
@@ -92,6 +65,13 @@ Object.assign(MODES, {
       "Every fourth successful move rotates all tubes three places. Follow your cats through the portals.",
     accent: "#e8a1df",
     subtitle: "A room that rearranges itself",
+    short: "Follow the moving room",
+    particle: "◉",
+    isNew: true,
+    banner: ({ spent }) =>
+      PORTAL_EVERY -
+      (spent % PORTAL_EVERY) +
+      " moves until the next portal rotation",
   },
   buddy: {
     name: "Buddy lift",
@@ -101,6 +81,10 @@ Object.assign(MODES, {
       "Lift a matching top group in one move. Switch to Single lift whenever you need precise control.",
     accent: "#f1cd8e",
     subtitle: "Matching friends travel together",
+    short: "Friends travel together",
+    particle: "♧",
+    isNew: true,
+    banner: () => "Lift matching friends together — or choose a single cat",
   },
   lives: {
     name: "Nine lives",
@@ -110,5 +94,12 @@ Object.assign(MODES, {
       "Make a move within 20 seconds to reset the clock. Every timeout costs a life. Undo and hints do not reset it.",
     accent: "#f19f9f",
     subtitle: "Keep your little heart beating",
+    short: "Every second has a heartbeat",
+    particle: "♡",
+    isNew: true,
+    banner: ({ livesUsed }) =>
+      LIVES -
+      livesUsed +
+      " lives · a successful move resets the 20-second clock",
   },
-});
+};

@@ -109,7 +109,9 @@ export function createLounge(volume, trackId = "lounge") {
       voices.forEach((o) => {
         try {
           o.stop();
-        } catch {}
+        } catch {
+          /* already stopped */
+        }
       });
       buses.forEach((b) => b.disconnect());
       void ctx.close().catch(() => {});

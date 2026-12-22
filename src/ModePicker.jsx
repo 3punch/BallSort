@@ -1,4 +1,3 @@
-import React from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 import { MODES } from "./modes";
 export default function ModePicker({ current, onChoose }) {

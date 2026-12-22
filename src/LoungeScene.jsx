@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 import Cat from "./Cat";
 
 function LoungeScene() {
@@ -103,4 +103,4 @@ function LoungeScene() {
   );
 }
 
-export default React.memo(LoungeScene);
+export default memo(LoungeScene);

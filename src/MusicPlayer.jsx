@@ -1,4 +1,3 @@
-import React from "react";
 import { Music2, Play, Pause, ListMusic } from "lucide-react";
 import { TRACKS } from "./soundtracks.js";
 export default function MusicPlayer({ music, onSettings }) {

@@ -1,42 +1,66 @@
+// @ts-check
+import { COLOR_COUNT, TUBE_CAPACITY, isCompleteTube } from "./game/rules.js";
+
+/**
+ * @typedef {import("./game/rules.js").Board} Board
+ * @typedef {{ boundaries: number, completeStacks: number, isExpert: boolean }} Quality
+ * @typedef {{ board: Board, solution: [number, number][], quality: Quality }} Puzzle
+ */
+
+/** Minimum colour boundaries for an "expert" board. */
+export const EXPERT_BOUNDARIES = 14;
+
+/** @param {Board} board @returns {Quality} */
 export function puzzleQuality(board) {
   const boundaries = board.reduce(
     (n, t) => n + t.slice(1).filter((c, i) => c !== t[i]).length,
     0,
   );
-  const completeStacks = board.filter(
-    (t) => t.length === 4 && t.every((c) => c === t[0]),
-  ).length;
+  const completeStacks = board.filter(isCompleteTube).length;
   return {
     boundaries,
     completeStacks,
-    isExpert: boundaries >= 14 && completeStacks === 0,
+    isExpert: boundaries >= EXPERT_BOUNDARIES && completeStacks === 0,
   };
 }
-// Reverse legal moves from a solved board so every generated puzzle has a solution.
+/**
+ * Reverse legal moves from a solved board so every generated puzzle has a
+ * solution. Deterministic per level: saved games and daily seeds rely on it,
+ * so the RNG and search order must never change.
+ * @param {number} level
+ * @returns {Puzzle}
+ */
 export function createPuzzle(level) {
-  const count = 8;
+  const count = COLOR_COUNT;
   let seed = level * 1789 + 21;
+  /** @param {number} n */
   const rand = (n) => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed % n;
   };
-  let best,
-    bestScore = -Infinity;
+  /** @type {Puzzle | undefined} */
+  let best;
+  let bestScore = -Infinity;
   for (
     let attempt = 0;
     attempt < 96 || (attempt < 1536 && !best?.quality.isExpert);
     attempt++
   ) {
+    /** @type {Board} */
     const board = Array.from({ length: count }, (_, i) =>
-      Array(4).fill(i),
+      Array(TUBE_CAPACITY).fill(i),
     ).concat([[]]);
+    /** @type {[number, number][]} */
     const moves = [];
+    /** @type {number[]} */
     let last = [];
     for (let step = 0; step < 480 + Math.min(level, 100) * 16; step++) {
+      /** @type {[number, number][]} */
       const pairs = [];
       for (let i = 0; i < board.length; i++)
         for (let j = 0; j < board.length; j++) {
-          if (i === j || !board[i].length || board[j].length === 4) continue;
+          if (i === j || !board[i].length || board[j].length === TUBE_CAPACITY)
+            continue;
           if (board[i].length > 1 && board[i].at(-1) !== board[i].at(-2))
             continue;
           if (last[0] === j && last[1] === i) continue;
@@ -44,7 +68,7 @@ export function createPuzzle(level) {
         }
       if (!pairs.length) break;
       const [i, j] = pairs[rand(pairs.length)];
-      board[j].push(board[i].pop());
+      board[j].push(/** @type {number} */ (board[i].pop()));
       moves.push([j, i]);
       last = [i, j];
     }
@@ -54,7 +78,7 @@ export function createPuzzle(level) {
       score += new Set(tube).size * 3;
       for (let i = 1; i < tube.length; i++)
         if (tube[i] !== tube[i - 1]) score += 5;
-      if (tube.length === 4 && tube.every((c) => c === tube[0])) score -= 30;
+      if (isCompleteTube(tube)) score -= 30;
     }
     const quality = puzzleQuality(board);
     if (quality.isExpert) score += 10000;
@@ -63,5 +87,5 @@ export function createPuzzle(level) {
       bestScore = score;
     }
   }
-  return best;
+  return /** @type {Puzzle} */ (best);
 }

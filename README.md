@@ -1,15 +1,50 @@
 # Purrfect · Midnight Cat Club
 
-A responsive cat-sorting puzzle built with React and Vite. Eight recognizable natural coats, original synthesized lounge music and meow effects, local progress, daily puzzles, stars and achievements.
+A responsive cat-sorting puzzle built with React and Vite. Eight recognizable natural coats, original synthesized lounge music and meow effects, local progress, daily puzzles, stars and achievements, and a **solver-backed hint engine** that knows whether your board can still be won.
 
 ## Run
 
+Requires **Node 22.22+** (see `.nvmrc`; jsdom and undici need it).
+
 ```sh
+nvm use        # or any Node >= 22.22.2
 npm ci
 npm run dev
 ```
 
 The development server listens on `0.0.0.0:5173` and accepts Arena preview hosts.
+
+## Architecture
+
+```
+src/
+  game/            pure, framework-free engine (type-checked with tsc --checkJs)
+    rules.js       board model, move rules, mode limits, loss & life clocks
+    solver.js      DFS solver with transposition table; proves dead ends
+    session.js     whole session as one value + pure reducer (tap/undo/tick/hint)
+  puzzle.js        deterministic level generator (1,000 campaign + daily seeds)
+  progress.js      storage I/O and validation of all untrusted saved data
+  modes.js         declarative mode catalogue (copy, accents, banners)
+  App.jsx          composition: wires the reducer to React, effects and dialogs
+  components/      Board (memoised), GamePanel, Lobby, Sidebar, TopBar, …
+  panels/          dialog bodies (stats, daily, restart, how-to, mode intro)
+  hooks/           usePersistentState, useDialogFocus, useDocumentHidden, useMeow
+  main.jsx         entry point, StrictMode and a crash guard
+```
+
+Game state flows one way: UI events dispatch actions to `sessionReducer`, which returns a new immutable session plus a sequenced `event` (moved, rejected, life-lost, hint). React effects turn events into sound, shake animations and toasts. The reducer has no DOM access, so every rule is unit-tested in Node. Persistence keeps the v2 storage format (`purr-session-v2`), so existing saved games load unchanged; undo history is capped at 500 boards.
+
+## Smart hints and dead-end detection
+
+**A little hint** runs a solver on the current board (typically well under 1 ms; the full 1,000-level sweep is part of `npm test`).
+
+- If the board is solvable, it lifts the right cat and lights the target tube along a real winning path. Following hints alone always finishes the level.
+- If the board is a **proven** dead end (a fast grouped-move search, confirmed by a complete single-cat search), it says so and tells you exactly how many moves to undo to get back onto a winning path.
+- After any move that leaves no legal moves at all, a toast suggests undoing.
+
+## Keyboard
+
+`1`–`9` pick tubes, `Escape` drops a lifted cat, `Z` undoes. Escape also closes menus.
 
 ## Game modes
 
@@ -23,16 +58,19 @@ Starting another mode replaces the current saved board after selecting it in the
 
 ## Controls and animation
 
-Select a tube, then a matching top breed or an empty tube. Use **Z** to undo. **Escape** closes menus. Music starts with an explicit press on the player. Effects and music are independent.
+Select a tube, then a matching top breed or an empty tube. Use **Z** to undo, **1–9** to pick tubes. **Escape** closes menus. Music starts with an explicit press on the player. Effects and music are independent.
 
 Animated transfers lock board input until landing. Invalid moves shake; completed tubes glow; each mode has ambient particles. Motion follows `prefers-reduced-motion`.
 
 ## Checks
 
 ```sh
-npm test          # generators, legal solutions, audio cleanup, storage and mode limits
-npm run test:ui  # production build and jsdom interaction checks
-npm run build
+npm run lint          # ESLint (incl. React Hooks rules)
+npm run format:check  # Prettier
+npm run typecheck     # tsc --checkJs, strict, on the engine and storage modules
+npm test              # engine, solver (all 1,000 levels), reducer, storage, audio
+npm run test:ui       # production build + jsdom interaction checks (6 suites)
+npm run verify        # lint + format + types + unit tests
 ```
 
 The DOM interaction checks exercise mode selection, mystery masking, transfer state, move-budget accounting, countdown expiry, retry, pause, saving, reload, undo, daily puzzles and win records. They are not screenshot or real-browser audio tests.
@@ -81,7 +119,7 @@ Automated checks cover touch input, saved games, rotations, portrait/landscape r
 ```sh
 npm ci
 npx playwright install --with-deps chromium webkit
-npm run check          # unit tests + DOM regressions + real-browser tests
+npm run check          # verify + DOM regressions + real-browser tests
 npm run test:watch     # rerun unit tests when their sources change
 npm run test:mobile:ui # interactive browser test runner
 ```
@@ -94,4 +132,8 @@ npm run test:mobile -- --project=android-chromium --project=compact-chromium
 
 The **Game quality & mobile regression** workflow runs unit tests (including all 1,000 puzzle solutions), all DOM suites and all three browser projects on PRs, pushes to `main`, a manual dispatch, and a nightly schedule at **02:17 UTC**. Scheduled runs become active once the workflow is on the default branch. Failed browser runs preserve screenshots, traces, reports and (in the normal CI browser installation) videos for 14 days. Inspect traces with `npx playwright show-trace <trace.zip>` or open the HTML report with `npx playwright show-report`.
 
-For this change, Chromium touch projects were executed locally. WebKit/Safari is configured for CI but is not claimed as locally verified; browser-engine tests are not a substitute for testing a physical iPhone or Android device.
+For the v2 engine rewrite, all three projects (Android Chromium, compact Chromium and iPhone WebKit) were executed locally and passed. Browser-engine tests are still not a substitute for testing a physical iPhone or Android device.
+
+## Security
+
+The app is fully client-side with no accounts, network APIs or third-party scripts. `index.html` ships a Content-Security-Policy (`script-src 'self'`, no objects, restricted base and form targets) and a no-referrer policy. All values read from `localStorage` are validated before use, and a crash guard can discard only the current board if a saved game cannot render. CI runs `npm audit` on production dependencies.
