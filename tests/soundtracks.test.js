@@ -53,7 +53,9 @@ test("soundtrack switching reuses one audio context and disposal stops resources
   const param = () => ({
     value: 0,
     setValueAtTime() {},
-    setTargetAtTime(value) {this.target=value;},
+    setTargetAtTime(value) {
+      this.target = value;
+    },
     linearRampToValueAtTime() {},
     exponentialRampToValueAtTime() {},
     cancelScheduledValues() {},
@@ -110,16 +112,20 @@ test("soundtrack switching reuses one audio context and disposal stops resources
   try {
     globalThis.window = { AudioContext: FakeContext };
     const engine = createLounge(0.5, "lounge");
-    assert.equal(nodes[0].gain.value,0.4,"initial music gain is boosted without changing the slider");
+    assert.equal(
+      nodes[0].gain.value,
+      0.4,
+      "initial music gain is boosted without changing the slider",
+    );
     const before = nodes.length;
     engine.setTrack("rush");
     ticker();
     assert.ok(nodes.length > before);
     assert.equal(instances, 1);
     engine.volume(1);
-    assert.equal(nodes[0].gain.target,0.8);
+    assert.equal(nodes[0].gain.target, 0.8);
     engine.volume(0);
-    assert.equal(nodes[0].gain.target,0,"zero volume still mutes music");
+    assert.equal(nodes[0].gain.target, 0, "zero volume still mutes music");
     await engine.resume();
     await engine.suspend();
     engine.dispose();

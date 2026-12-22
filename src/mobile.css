@@ -1519,3 +1519,20 @@ textarea:focus-visible {
     line-height: 1.5;
   }
 }
+
+/* Crash fallback rendered by CrashGuard in main.jsx. */
+.crash-guard {
+  max-width: 34rem;
+  margin: 18vh auto;
+  padding: 2rem;
+  text-align: center;
+  color: #f4ecff;
+}
+.crash-guard h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.75rem;
+}
+.crash-guard p {
+  opacity: 0.8;
+  margin-bottom: 1.5rem;
+}

@@ -1,4 +1,3 @@
-import React from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { THEMES, ACCENTS, DEFAULT_PREFS } from "./preferences";
 import Cat from "./Cat";

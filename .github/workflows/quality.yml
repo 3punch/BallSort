@@ -12,20 +12,41 @@ concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  static:
+    name: Lint, format, types & audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
   quality:
+    name: Unit, DOM & browser tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Verify all 1000 puzzles and game rules
+      - name: Verify all 1000 puzzles, the solver and game rules
         run: npm test
       - name: Run DOM interaction regressions and production build
         run: npm run test:ui
+      - name: Report bundle sizes
+        run: |
+          echo "### Bundle" >> "$GITHUB_STEP_SUMMARY"
+          ls -l dist/assets | awk 'NR>1 && $NF !~ /\.map$/ {printf "- %s: %.1f kB\n", $NF, $5/1024}' >> "$GITHUB_STEP_SUMMARY"
       - name: Install mobile browser engines
         run: npx playwright install --with-deps chromium webkit
       - name: Test Android, compact phones and Safari

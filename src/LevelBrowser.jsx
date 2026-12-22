@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ChevronRight, ArrowLeft, Lock } from "lucide-react";
 import {
   TOTAL_LEVELS,

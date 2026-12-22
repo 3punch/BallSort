@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 export const breeds = [
   "Midnight",
   "Snowball",
@@ -102,4 +102,4 @@ function Cat({ kind }) {
   );
 }
 
-export default React.memo(Cat);
+export default memo(Cat);

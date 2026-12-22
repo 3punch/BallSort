@@ -1,16 +1,22 @@
 {
   "name": "ball-sort-studio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p .",
     "test": "node --test tests/*.test.js",
-    "test:ui": "npm run build && node scripts/ui-check.js && node scripts/modes-ui-check.js && node scripts/customize-ui-check.js && node scripts/user-settings-ui-check.js && node scripts/expansion-ui-check.js",
     "test:watch": "node --test --watch tests/*.test.js",
+    "test:ui": "npm run build && node scripts/ui-check.js && node scripts/modes-ui-check.js && node scripts/customize-ui-check.js && node scripts/user-settings-ui-check.js && node scripts/expansion-ui-check.js && node scripts/hint-ui-check.js",
     "test:mobile": "playwright test",
     "test:mobile:ui": "playwright test --ui",
-    "check": "npm test && npm run test:ui && npm run test:mobile"
+    "verify": "npm run lint && npm run format:check && npm run typecheck && npm test",
+    "check": "npm run verify && npm run test:ui && npm run test:mobile"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -22,7 +28,18 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
-    "jsdom": "^31.2.0"
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  },
+  "private": true,
+  "description": "Purrfect: a cat-sorting puzzle with a solver-backed hint engine, eight modes and 1,000 verified levels.",
+  "engines": {
+    "node": ">=22.22.2"
   }
 }
