@@ -150,3 +150,16 @@ The lobby now follows your saved atmosphere: **The moonkeeper’s atelier**, **T
 - Validation: `npm run assets:check` verifies real formats, dimensions, stripped metadata and a 420 kB total delivery-pack budget. Browser tests cover theme persistence, unchanged game state, failed-image fallback and initial image requests. These tests run as part of the existing CI suites.
 
 The source PNG masters total about 7.6 MB; the nine runtime images together are about 380 kB. A phone normally downloads just one 8–21 kB small image (or a larger variant for a high-density screen), not the full pack. See `art-source/README.md` for provenance and rebuilding instructions. Physical-device performance and Safari should still be checked before claiming universal smoothness.
+
+## The Living World
+
+Complete a breed family to awaken one of eight nature layers on a lightweight SVG island: Midnight brings starlight, Snowball clouds, Ginger sunshine, Silver tabby a river, Siamese woodland, Tuxedo a forest spirit, Patch wildflowers and Calico butterflies. Restoration is **derived from the current board**: undoing or dismantling a family reverses that layer, starting a new puzzle begins its restoration again, and solving a puzzle restores all eight. Existing sort rules, the solver and every campaign level remain unchanged. Completion chords have a different root note per breed and share the existing effects mute switch, not the music volume. Reduced-motion preferences disable restoration animations.
+
+The island also has permanent, fixed-position decorations: fern (4 dewdrops), cottage (6), pond (8), fox (10) and lanterns (12). Day/night and owned decorations are saved locally under `purr-island-v1`.
+
+- Rewards are derived from saved win records: **3 + best stars** for each distinct campaign level across all modes, plus one reward per daily date. Existing wins count too.
+- Replaying a level cannot farm another full reward. Improving stars adds only the difference. Repeated purchases are idempotent and insufficient funds cannot go negative.
+- No saved balance is trusted: purchases are reconciled against local win records, with unknown/duplicate items discarded. This is a local-only progression system, **not server-backed anti-cheat or cloud storage**.
+- Use **Build your little island** under the scene to open the workshop. Buildings persist between puzzles; restored nature tracks the current puzzle separately.
+
+Pure economy/restoration tests, audio lifecycle tests and real-browser checks cover undo, completion, rewards, purchases, persistence, day/night, reduced motion and workshop accessibility. Chain-reaction powers, wildcard/frozen/dual-color pieces and the proposed new modes are deliberately not included in this release: they need their own rule engine, hint support and solvability-tested levels rather than changing the meaning of existing saves.

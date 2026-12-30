@@ -226,7 +226,9 @@ export default function UserSettings({
                 <b>
                   <Volume2 size={12} /> Little meows
                 </b>
-                <small>Move effects are separate from your music.</small>
+                <small>
+                  Meows and nature chimes are separate from your music.
+                </small>
               </span>
               <input
                 type="checkbox"

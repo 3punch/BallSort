@@ -17,6 +17,7 @@
     "src/progress.js",
     "src/puzzle.js",
     "src/catalog.js",
-    "src/sessionSaver.js"
+    "src/sessionSaver.js",
+    "src/livingWorld.js"
   ]
 }
