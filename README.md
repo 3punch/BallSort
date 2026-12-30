@@ -166,7 +166,7 @@ Pure economy/restoration tests, audio lifecycle tests and real-browser checks co
 
 ## Android APK
 
-The game can now run in an Android WebView through Capacitor, with the complete built game, artwork and fonts bundled inside the APK. No hosted site, account or game server is needed for normal play. The initial app identifier is `com.threepunch.purrfect`; minimum Android version is **7.0 (API 24)**. Use an up-to-date Android System WebView/Chrome. Web-browser saves do **not** automatically transfer into the app's separate local storage.
+The game can now run in an Android WebView through Capacitor, with the complete built game, artwork and fonts bundled inside the APK. No hosted site, account or game server is needed for normal play. The initial app identifier is `com.threepunch.purrfect`; minimum Android version is **8.0 (API 26)**. Use an up-to-date Android System WebView/Chrome. Web-browser saves do **not** automatically transfer into the app's separate local storage.
 
 ### Build locally
 

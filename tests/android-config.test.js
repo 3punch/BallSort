@@ -21,6 +21,6 @@ test("Android wrapper serves bundled assets without cleartext or a remote develo
     ),
   );
   const versions = readFileSync("android/variables.gradle", "utf8");
-  assert.match(versions, /minSdkVersion = 24/);
+  assert.match(versions, /minSdkVersion = 26/);
   assert.match(versions, /targetSdkVersion = 36/);
 });
