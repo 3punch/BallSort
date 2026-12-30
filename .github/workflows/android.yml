@@ -1,0 +1,64 @@
+name: Android installable APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - "src/**"
+      - "capacitor.config.json"
+      - "vite.config.js"
+      - "package*.json"
+      - "scripts/check-android-bundle.js"
+      - ".github/workflows/android.yml"
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: npm ci
+      - name: Bundle offline game and sync native shell
+        run: npm run android:sync
+      - name: Build and lint installable debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug lintDebug
+      - name: Verify APK signature and package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          unzip -l "$APK" | grep 'assets/public/index.html'
+          mkdir -p artifacts
+          cp "$APK" artifacts/Purrfect-2.0.0-debug.apk
+          cd artifacts
+          sha256sum Purrfect-2.0.0-debug.apk > Purrfect-2.0.0-debug.apk.sha256
+          echo "Installable debug APK; Android 7.0+; locally bundled game. Not a Play Store release." > INSTALL.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Purrfect-Android-APK
+          path: artifacts/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-lint-reports
+          path: android/app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 14

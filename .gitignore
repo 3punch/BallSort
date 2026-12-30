@@ -9,3 +9,8 @@ test-results/
 
 # Local tooling
 .eslintcache
+
+# Android deliverables and signing material
+artifacts/
+*.jks
+*.keystore

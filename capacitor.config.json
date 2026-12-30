@@ -1,0 +1,7 @@
+{
+  "appId": "com.threepunch.purrfect",
+  "appName": "Purrfect",
+  "webDir": "dist",
+  "server": { "androidScheme": "https", "cleartext": false },
+  "android": { "allowMixedContent": false, "backgroundColor": "#191421" }
+}

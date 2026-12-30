@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Purrfect</string>
+    <string name="title_activity_main">Purrfect</string>
+    <string name="package_name">com.threepunch.purrfect</string>
+    <string name="custom_url_scheme">com.threepunch.purrfect</string>
+</resources>

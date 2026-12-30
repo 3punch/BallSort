@@ -163,3 +163,27 @@ The island also has permanent, fixed-position decorations: fern (4 dewdrops), co
 - Use **Build your little island** under the scene to open the workshop. Buildings persist between puzzles; restored nature tracks the current puzzle separately.
 
 Pure economy/restoration tests, audio lifecycle tests and real-browser checks cover undo, completion, rewards, purchases, persistence, day/night, reduced motion and workshop accessibility. Chain-reaction powers, wildcard/frozen/dual-color pieces and the proposed new modes are deliberately not included in this release: they need their own rule engine, hint support and solvability-tested levels rather than changing the meaning of existing saves.
+
+## Android APK
+
+The game can now run in an Android WebView through Capacitor, with the complete built game, artwork and fonts bundled inside the APK. No hosted site, account or game server is needed for normal play. The initial app identifier is `com.threepunch.purrfect`; minimum Android version is **7.0 (API 24)**. Use an up-to-date Android System WebView/Chrome. Web-browser saves do **not** automatically transfer into the app's separate local storage.
+
+### Build locally
+
+Install Node from `.nvmrc`, **JDK 21**, Android SDK platform **36** and build tools **36.0.0**, then:
+
+```sh
+npm ci
+npm run android:sync       # native-mode web build, sync and offline-bundle checks
+npm run android:open       # optional: open Android Studio
+npm run android:apk        # macOS/Linux; uses the checked-in Gradle wrapper
+# Windows: after android:sync, run android\gradlew.bat -p android assembleDebug
+```
+
+Output: `android/app/build/outputs/apk/debug/app-debug.apk`. The Android build omits source maps. Native/build-tool outputs, local SDK paths and keystores are excluded from Git. `resources/app-icon.svg` is the original branded launcher artwork; native density variants are included in the Android resources.
+
+### Download and install a test build
+
+The **Android installable APK** workflow builds on matching pushes or manual dispatch. It sets up JDK/SDK, bundles the game, runs `assembleDebug` and `lintDebug`, verifies the APK signature, and uploads **Purrfect-Android-APK** for 14 days. Download/extract that artifact, then transfer `Purrfect-2.0.0-debug.apk` to your phone and allow installation from the specific browser/file manager you use. A SHA-256 checksum is included in the artifact. Disable the unknown-app installation permission again afterwards if desired.
+
+This is an **automatically debug-signed sideload/test build**, not a Play Store release or a physical-device certification. Signing verification checks artifact integrity, not Google Play approval. CI debug signing keys can differ between builds; Android may require uninstalling an old debug build first, which can erase its local progress. Do not uninstall a valued save without a backup plan. Production distribution needs a stable private release signing key/Play App Signing and a release AAB; no production signing credentials are requested or committed here. Build verification does not substitute for testing audio, rotation, offline startup, safe areas and lifecycle behavior on a real Android device.
