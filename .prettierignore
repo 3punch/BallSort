@@ -3,3 +3,6 @@ node_modules
 playwright-report
 test-results
 package-lock.json
+
+# Native templates and generated Gradle/web assets
+android/
