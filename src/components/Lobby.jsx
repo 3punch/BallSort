@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronRight, Grid2X2, Heart } from "lucide-react";
 import Cat, { breeds } from "../Cat";
 import LoungeScene from "../LoungeScene";
 import { MODES } from "../modes";
+import { sanctuaryArt } from "../sanctuaries";
 import { scrollBehavior } from "../motion";
 
 const COAT_NOTES = [
@@ -16,7 +17,7 @@ const COAT_NOTES = [
   "Orange & black patches",
 ];
 
-export function Hero({ mode, onModes }) {
+export function Hero({ mode, onModes, theme, onSanctuary }) {
   return (
     <div className="title-row lounge-hero">
       <div>
@@ -39,8 +40,17 @@ export function Hero({ mode, onModes }) {
         </button>
         <span className="hero-note">Headphones on. World off.</span>
       </div>
-      <LoungeScene />
-      <span className="hero-edition">THE MIDNIGHT COLLECTION · VOL. 01</span>
+      <LoungeScene key={theme} theme={theme} />
+      <button
+        className="sanctuary-invite"
+        onClick={onSanctuary}
+        aria-label="Choose your sanctuary"
+      >
+        <span>YOUR SANCTUARY</span>
+        <b>{sanctuaryArt(theme).title}</b>
+        <ArrowUpRight size={14} />
+      </button>
+      <span className="hero-edition">THE SANCTUARY COLLECTION · VOL. 02</span>
     </div>
   );
 }

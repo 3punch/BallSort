@@ -1,6 +1,7 @@
 import { Check, RotateCcw } from "lucide-react";
 import { THEMES, ACCENTS, DEFAULT_PREFS } from "./preferences";
 import Cat from "./Cat";
+import SanctuaryArt from "./components/SanctuaryArt";
 export default function Customize({ value, onChange }) {
   const set = (key, v) => onChange({ ...value, [key]: v });
   return (
@@ -32,10 +33,12 @@ export default function Customize({ value, onChange }) {
               onClick={() => set("theme", t.id)}
             >
               <span
+                className="sanctuary-swatch"
                 style={{
                   background: `linear-gradient(135deg,${t.colors[0]},${t.colors[1]})`,
                 }}
               >
+                <SanctuaryArt theme={t.id} thumbnail />
                 <i style={{ background: t.colors[2] }} />
                 {value.theme === t.id && <Check size={15} />}
               </span>

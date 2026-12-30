@@ -1,0 +1,65 @@
+[
+  {
+    "theme": "midnight",
+    "file": "midnight-320.webp",
+    "width": 320,
+    "height": 213,
+    "bytes": 11682
+  },
+  {
+    "theme": "midnight",
+    "file": "midnight-640.webp",
+    "width": 640,
+    "height": 427,
+    "bytes": 31082
+  },
+  {
+    "theme": "midnight",
+    "file": "midnight-960.webp",
+    "width": 960,
+    "height": 640,
+    "bytes": 53792
+  },
+  {
+    "theme": "forest",
+    "file": "forest-320.webp",
+    "width": 320,
+    "height": 213,
+    "bytes": 20718
+  },
+  {
+    "theme": "forest",
+    "file": "forest-640.webp",
+    "width": 640,
+    "height": 427,
+    "bytes": 64536
+  },
+  {
+    "theme": "forest",
+    "file": "forest-960.webp",
+    "width": 960,
+    "height": 640,
+    "bytes": 118930
+  },
+  {
+    "theme": "cocoa",
+    "file": "cocoa-320.webp",
+    "width": 320,
+    "height": 213,
+    "bytes": 7934
+  },
+  {
+    "theme": "cocoa",
+    "file": "cocoa-640.webp",
+    "width": 640,
+    "height": 427,
+    "bytes": 24586
+  },
+  {
+    "theme": "cocoa",
+    "file": "cocoa-960.webp",
+    "width": 960,
+    "height": 640,
+    "bytes": 46722
+  }
+]

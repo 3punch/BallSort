@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      - name: Enforce responsive artwork budgets
+        run: npm run assets:check
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
   quality:

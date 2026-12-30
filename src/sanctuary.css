@@ -1,0 +1,134 @@
+/* Static, locally served artwork: no canvas loop, parallax or per-frame React work. */
+.lounge-scene.sanctuary-scene {
+  width: 54%;
+  height: 100%;
+  inset: 0 0 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+  mask-image: linear-gradient(to right, transparent, #000 22%);
+}
+.sanctuary-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sanctuary-scene .sanctuary-image {
+  object-position: 64% 50%;
+}
+.sanctuary-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #120d19b3, transparent 42%);
+}
+.sanctuary-invite {
+  position: absolute;
+  right: 20px;
+  bottom: 28px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 16px;
+  gap: 5px 12px;
+  max-width: 44%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #18101feb;
+  color: #f4e9ff;
+  border: 1px solid #dfc4f15c;
+  text-align: left;
+  min-height: 48px;
+}
+.sanctuary-invite span {
+  font-size: 8px;
+  letter-spacing: 1.3px;
+  color: #dac5ea;
+}
+.sanctuary-invite b {
+  grid-row: 2;
+  font-size: 11px;
+  font-weight: 500;
+}
+.sanctuary-invite svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.sanctuary-invite:hover {
+  border-color: var(--user-accent);
+  background: #2d2038;
+}
+.sanctuary-invite:focus-visible {
+  outline: 2px solid var(--user-accent);
+  outline-offset: 3px;
+}
+.theme-options .sanctuary-swatch {
+  position: relative;
+  overflow: hidden;
+  height: 88px;
+  padding: 0;
+}
+.sanctuary-swatch .sanctuary-image {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sanctuary-swatch > i,
+.sanctuary-swatch > svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 3px #000);
+}
+.theme-options .picked .sanctuary-swatch {
+  outline: 2px solid var(--user-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 1100px) {
+  .sanctuary-invite {
+    bottom: 22px;
+    right: 14px;
+    max-width: 42%;
+  }
+  .sanctuary-invite b {
+    font-size: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .lounge-scene.sanctuary-scene {
+    width: 51%;
+    opacity: 0.85;
+  }
+  .sanctuary-scene .sanctuary-image {
+    object-position: 61% center;
+  }
+  .sanctuary-invite {
+    right: 10px;
+    bottom: 14px;
+    max-width: 42%;
+    padding: 8px;
+    gap: 4px;
+  }
+  .sanctuary-invite span {
+    font-size: 7px;
+    letter-spacing: 0.7px;
+  }
+  .sanctuary-invite b {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .lounge-hero .subtitle {
+    max-width: 54%;
+  }
+  .lounge-hero .hero-bottom {
+    max-width: 48%;
+  }
+  .lounge-hero .mode-button {
+    white-space: normal;
+  }
+  .theme-options .sanctuary-swatch {
+    height: 74px;
+  }
+}
+html[data-scenery="off"] .sanctuary-invite {
+  background: var(--room-raised, #24192e);
+}

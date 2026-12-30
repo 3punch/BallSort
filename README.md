@@ -137,3 +137,16 @@ For the v2 engine rewrite, all three projects (Android Chromium, compact Chromiu
 ## Security
 
 The app is fully client-side with no accounts, network APIs or third-party scripts. `index.html` ships a Content-Security-Policy (`script-src 'self'`, no objects, restricted base and form targets) and a no-referrer policy. All values read from `localStorage` are validated before use, and a crash guard can discard only the current board if a saved game cannot render. CI runs `npm audit` on production dependencies.
+
+## Sanctuary art system
+
+The lobby now follows your saved atmosphere: **The moonkeeper’s atelier**, **The fern & whisker nook**, or **The rainy-day café**. Use **Choose your sanctuary** on the hero to open Appearance directly. The same original illustrations appear in the theme picker, while the board remains deliberately uncluttered.
+
+- Original AI-generated source masters: `art-source/` (not shipped to players).
+- Reproducible Sharp pipeline: `npm run assets:build`.
+- Runtime: nine locally served WebP variants, responsive `srcset`, reserved aspect ratio, async decoding, lazy settings thumbnails, Vite-fingerprinted URLs.
+- Performance: no canvas/render loop or parallax; no animated image filters. Only the selected theme’s image is needed on the initial page; the existing scenery preference still hides decorative art.
+- Failure resilience: failed hero-image requests fall back to the previous lightweight SVG scene.
+- Validation: `npm run assets:check` verifies real formats, dimensions, stripped metadata and a 420 kB total delivery-pack budget. Browser tests cover theme persistence, unchanged game state, failed-image fallback and initial image requests. These tests run as part of the existing CI suites.
+
+The source PNG masters total about 7.6 MB; the nine runtime images together are about 380 kB. A phone normally downloads just one 8–21 kB small image (or a larger variant for a high-density screen), not the full pack. See `art-source/README.md` for provenance and rebuilding instructions. Physical-device performance and Safari should still be checked before claiming universal smoothness.

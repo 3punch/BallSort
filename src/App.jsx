@@ -429,7 +429,12 @@ export default function App() {
           onUser={openUser}
         />
         <section className="content">
-          <Hero mode={mode} onModes={() => setModal("modes")} />
+          <Hero
+            mode={mode}
+            theme={prefs.theme}
+            onModes={() => setModal("modes")}
+            onSanctuary={() => openUser("appearance")}
+          />
           <SectionHeading
             index="01"
             title="Choose your mood"
