@@ -12,6 +12,7 @@ on:
       - ".github/workflows/android.yml"
 permissions:
   contents: read
+  checks: write
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
@@ -20,24 +21,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Prepare preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" 2>&1 | tee sdk-build.log
       - run: npm ci
       - name: Bundle offline game and sync native shell
         run: npm run android:sync
       - name: Build and lint installable debug APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug lintDebug
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon assembleDebug lintDebug 2>&1 | tee ../android-build.log
       - name: Verify APK signature and package contents
         shell: bash
         run: |
@@ -62,3 +69,22 @@ jobs:
           path: android/app/build/reports/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Publish build diagnostics
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RESULT: ${{ job.status }}
+        shell: bash
+        run: |
+          python3 - <<'PYREPORT'
+          import json, os, pathlib
+          logs = []
+          for name in ["sdk-build.log", "android-build.log"]:
+              path = pathlib.Path(name)
+              if path.exists():
+                  logs.append(name + "\n```text\n" + path.read_text(errors="replace")[-14000:] + "\n```")
+          payload = {"name": "Android build diagnostics", "head_sha": os.environ["GITHUB_SHA"], "status": "completed", "conclusion": "success" if os.environ["BUILD_RESULT"] == "success" else "failure", "output": {"title": "Android APK build", "summary": "\n\n".join(logs) or "Build ended before SDK/Gradle execution."}}
+          pathlib.Path("android-diagnostics.json").write_text(json.dumps(payload))
+          PYREPORT
+          gh api --method POST "repos/$GITHUB_REPOSITORY/check-runs" --input android-diagnostics.json --silent
