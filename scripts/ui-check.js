@@ -119,6 +119,15 @@ try {
   d = dom.window.document;
   assert.ok(d.querySelector(".win-overlay"));
   assert.equal(d.querySelector(".win-stars").textContent, "★★★");
+  // Win records are persisted by a follow-up effect, not the overlay render.
+  const deadline = Date.now() + 2000;
+  while (
+    !JSON.parse(dom.window.localStorage.getItem("purr-records") || "{}")[
+      "classic:1"
+    ] &&
+    Date.now() < deadline
+  )
+    await wait();
   const records = JSON.parse(dom.window.localStorage.getItem("purr-records"));
   assert.equal(records["classic:1"].stars, 3);
   console.log(
