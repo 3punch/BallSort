@@ -1,4 +1,18 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import LivingWorld from "./components/LivingWorld";
+import {
+  buyDecoration,
+  cleanIsland,
+  islandWallet,
+  restoredElements,
+} from "./livingWorld";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowUpRight,
   Heart,
@@ -134,10 +148,32 @@ export default function App() {
     {},
     cleanRecords,
   );
+  const [island, setIsland] = usePersistentState(
+    "purr-island-v1",
+    null,
+    cleanIsland,
+  );
+  const wallet = useMemo(
+    () => islandWallet(island, records),
+    [island, records],
+  );
+  const buyIslandItem = useCallback(
+    (id) => setIsland((previous) => buyDecoration(previous, id, records)),
+    [setIsland, records],
+  );
+  const changeIslandTime = useCallback(
+    (night) => setIsland((previous) => ({ ...previous, night })),
+    [setIsland],
+  );
   const [best, setBest] = usePersistentState("purr-best", 0, (v) =>
     Math.min(TOTAL_LEVELS, Math.max(0, Math.floor(Number(v)) || 0)),
   );
 
+  const visitPuzzle = useCallback(() => {
+    document
+      .querySelector(".game-panel")
+      ?.scrollIntoView({ block: "start", behavior: scrollBehavior(prefs) });
+  }, [prefs]);
   const [modal, setModal] = useState(null);
   const [userTab, setUserTab] = useState("profile");
   const [modeChoice, setModeChoice] = useState("classic");
@@ -244,7 +280,17 @@ export default function App() {
   const event = session.event;
   useEffect(() => {
     if (!event) return;
-    if (event.type === "moved") meow();
+    if (event.type === "moved") {
+      const before = new Set(restoredElements(session.history.at(-1) || []));
+      const completed = restoredElements(board).find(
+        (kind) => !before.has(kind),
+      );
+      meow(completed ?? null);
+      if (completed !== undefined)
+        setToast(
+          "A little part of your world came alive. Visit your island above!",
+        );
+    }
     if (event.type === "rejected") {
       setRejected(event.tube);
       clearTimeout(rejectTimer.current);
@@ -434,6 +480,13 @@ export default function App() {
             theme={prefs.theme}
             onModes={() => setModal("modes")}
             onSanctuary={() => openUser("appearance")}
+          />
+          <LivingWorld
+            board={session.board}
+            wallet={wallet}
+            onBuy={buyIslandItem}
+            onNight={changeIslandTime}
+            onPlay={visitPuzzle}
           />
           <SectionHeading
             index="01"

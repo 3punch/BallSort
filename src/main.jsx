@@ -8,6 +8,7 @@ import "./user-settings.css";
 import "./expansion.css";
 import "./mobile.css";
 import "./sanctuary.css";
+import "./living-world.css";
 import App, { SESSION_KEY } from "./App";
 
 /**
