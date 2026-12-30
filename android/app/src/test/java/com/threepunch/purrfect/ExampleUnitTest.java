@@ -1,4 +1,4 @@
-package com.getcapacitor.myapp;
+package com.threepunch.purrfect;
 
 import static org.junit.Assert.*;
 
